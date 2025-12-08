@@ -61,41 +61,29 @@ eth_months <- c("Meskerem", "Tikemet","Hidar","Tahsas",
                 "Tir","Yekatit","Megabit","Miyaziya",
                 "Ginbot","Sene","Hamle","Nehase")
 
-# Step 2: extract month and year
-july_oct_hmis <- july_oct_hmis %>%
-  mutate(
-    eth_month = word(period, 1),          # safer extraction
-    eth_year  = as.integer(word(period, 2)),
-    #eth_month = str_extract(period, "[A-Za-z]+"),
-    #eth_year  = as.integer(str_extract(period, "[0-9]+")),
-    eth_month_num = match(eth_month, eth_months),
-    eth_day   = 1 # if you want the first day of the month
-  )
-
-#step 3 creating the respective greg months
-greg_months <- c(1,2,3,4,5,6,7,8,9,10,11,12) # approx Gregorian months
-
-# step 4- eth to greg Conversion helper
+# Conversion helper
 eth_to_greg <- function(eth_year, eth_month_num, eth_day = 1) {
+  
+  # Gregorian year logic
   greg_year <- ifelse(eth_month_num >= 1 & eth_month_num <= 4,
                       eth_year + 7,   # Meskerem–Tahsas → EC + 7
-                      eth_year + 8)   # Tir–Pagume → EC + 8
+                      eth_year + 8)   # Tir–Nehase → EC + 8
   
-  greg_months <- c(10,11,12,1,2,3,4,5,6,7,8,9)
+  # Correct Gregorian month mapping
+  greg_months <- c(9,10,11,12,1,2,3,4,5,6,7,8)
   greg_month  <- greg_months[eth_month_num]
   
   as.Date(sprintf("%04d-%02d-%02d", greg_year, greg_month, eth_day))
 }
 
-# Apply the conversion to july_oct_hmis
+# Apply to your dataset
 july_oct_hmis <- july_oct_hmis %>%
   mutate(
     eth_month = word(period, 1),
     eth_year  = as.integer(word(period, -1)),
-    #eth_month = str_extract(period, "[A-Za-z]+"),
-    #eth_year  = as.integer(str_extract(period, "[0-9]+")),
     eth_month_num = match(eth_month, eth_months),
-    greg_date = eth_to_greg(eth_year, eth_month_num, 1))
+    greg_date = eth_to_greg(eth_year, eth_month_num, 1)
+  )
 
 #----------------------------------------------------------------------------------------
 #georgaphic cleaning
