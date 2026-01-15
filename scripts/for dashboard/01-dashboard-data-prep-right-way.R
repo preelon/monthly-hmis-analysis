@@ -16,23 +16,18 @@ disease_dat_outcome <- read_csv("data/raw/for dashboard/disease-data-elements-wi
   #removing value and other unnecessary column from the dataset
   select(-Numerator, -Denominator, -Factor, -Multiplier,-Divisor)
 
-#STEP 1: Remove disease elements from dataset A
+#STEP 1: Remove disease elements from diseaseonly dataset 
 disease_elements <- unique(disease_dat_outcome$Data)
 
-all_dat_clean <- all_dat_element %>% 
+#extracting dde(disease data elements) from the all data element dataset
+all_dat_dde_extracted <- all_dat_element %>% 
   filter(!Data %in% disease_elements)
 
-#STEP 2: Clean disease dataset and keep outcome-specific values
-disease_clean <- disease_dat_outcome %>%
-  select(Data, `Organisation unit`, 
-         `Age in years (<1, 1-4, 5-14, 15-29, 30-64, 65+)`,
-         Sex, Period, `Outcome (Morbidity, Mortality)`, Value,
-         `Departments OPD/IPD Categories`)
 
-#STEP 3: Now bind the two datasets
+#STEP 3: Now bind the disease data and all dat dde extracted dataset 
 final_hmis <- bind_rows(
-  all_dat_clean,
-  disease_clean
+  all_dat_dde_extracted,
+  disease_dat_outcome
 )
 
 # saving the combined dataset
